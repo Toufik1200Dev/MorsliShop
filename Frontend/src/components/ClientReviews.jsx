@@ -19,9 +19,9 @@ const averageRating = (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.l
 export default function ClientReviews() {
   return (
     <Box sx={{ 
-      background: 'linear-gradient(135deg, #000000 0%, #0a0a0a 50%, #111111 100%)', 
+      background: '#ffffff', 
       minHeight: '100vh', 
-      color: '#fff',
+      color: '#000000',
       pt: { xs: 10, sm: 12 },
       pb: 8
     }}>
@@ -33,10 +33,7 @@ export default function ClientReviews() {
               fontWeight: 900, 
               mb: 2,
               fontSize: { xs: '2rem', sm: '3rem', md: '4rem' },
-              background: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 50%, #ffffff 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
+              color: '#000000',
             }}
           >
             Avis Clients
@@ -53,10 +50,7 @@ export default function ClientReviews() {
               precision={0.1} 
               readOnly 
               sx={{ 
-                color: '#00d4ff',
-                '& .MuiRating-iconFilled': {
-                  filter: 'drop-shadow(0 0 8px rgba(0, 212, 255, 0.5))',
-                }
+                color: '#000000',
               }} 
               icon={<StarIcon fontSize="inherit" />} 
               emptyIcon={<StarIcon fontSize="inherit" />} 
@@ -65,8 +59,7 @@ export default function ClientReviews() {
               variant="h4" 
               sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
-                textShadow: '0 0 20px rgba(0, 212, 255, 0.5)',
+                color: '#000000',
               }}
             >
               {averageRating}/5
@@ -75,7 +68,7 @@ export default function ClientReviews() {
           <Typography 
             variant="body1" 
             sx={{ 
-              color: '#94a3b8',
+              color: '#666666',
               fontSize: { xs: '0.95rem', sm: '1.1rem' }
             }}
           >
@@ -87,30 +80,28 @@ export default function ClientReviews() {
           {reviews.map((review, idx) => (
             <Grid item xs={12} sm={6} md={4} key={idx}>
               <Card sx={{ 
-                background: 'rgba(17, 17, 17, 0.8)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid rgba(0, 212, 255, 0.2)',
+                background: '#ffffff',
+                border: '1px solid #e0e0e0',
                 borderRadius: 3,
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
                 height: '100%',
                 transition: 'all 0.3s ease',
                 '&:hover': {
                   transform: 'translateY(-4px)',
-                  boxShadow: '0 12px 40px rgba(0, 212, 255, 0.3)',
-                  borderColor: 'rgba(0, 212, 255, 0.4)',
+                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
+                  borderColor: '#000000',
                 }
               }}>
                 <CardContent sx={{ p: 3 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                     <Avatar sx={{ 
-                      bgcolor: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 100%)',
-                      background: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 100%)',
-                      color: '#000',
+                      bgcolor: '#000000',
+                      background: '#000000',
+                      color: '#ffffff',
                       fontWeight: 800,
                       mr: 2,
                       width: 45,
                       height: 45,
-                      boxShadow: '0 4px 15px rgba(0, 212, 255, 0.3)',
                     }}>
                       {review.name[0]}
                     </Avatar>
@@ -118,7 +109,7 @@ export default function ClientReviews() {
                       variant="h6" 
                       sx={{ 
                         fontWeight: 700,
-                        color: '#ffffff',
+                        color: '#000000',
                         fontSize: { xs: '1rem', sm: '1.1rem' }
                       }}
                     >
@@ -130,11 +121,8 @@ export default function ClientReviews() {
                     readOnly 
                     precision={0.5} 
                     sx={{ 
-                      color: '#00d4ff',
+                      color: '#000000',
                       mb: 2,
-                      '& .MuiRating-iconFilled': {
-                        filter: 'drop-shadow(0 0 6px rgba(0, 212, 255, 0.4))',
-                      }
                     }} 
                     icon={<StarIcon fontSize="inherit" />} 
                     emptyIcon={<StarIcon fontSize="inherit" />} 
@@ -142,7 +130,7 @@ export default function ClientReviews() {
                   <Typography 
                     variant="body1" 
                     sx={{ 
-                      color: '#94a3b8',
+                      color: '#666666',
                       lineHeight: 1.6,
                       fontSize: { xs: '0.9rem', sm: '1rem' }
                     }}

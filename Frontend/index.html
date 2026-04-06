@@ -2,12 +2,73 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/images/MorsliSportLogo.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/MorsliSportLogo.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/MorsliSportLogo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/MorsliSportLogo.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/MorsliSportLogo.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/images/MorsliSportLogo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Morsli Sport Shop</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Meta Pixel Code - Dynamically loaded from backend -->
+    <script>
+    // Function to initialize Meta Pixel with pixel ID
+    function initMetaPixel(pixelId) {
+      if (!pixelId) {
+        console.warn('Meta Pixel: No pixel ID provided, using fallback');
+        pixelId = '1207218013516113';
+      }
+      
+      // Meta Pixel initialization code
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', pixelId);
+      fbq('track', 'PageView');
+    }
+    
+    // Determine API base URL
+    const API_BASE_URL = (function() {
+      const hostname = window.location.hostname;
+      // Check if we're in production
+      if (hostname === 'morsli-sport-shop.com' || 
+          hostname === 'www.morsli-sport-shop.com' ||
+          hostname.includes('morsli-sport-shop.com')) {
+        return 'https://api.morsli-sport-shop.com/api';
+      }
+      // Development fallback
+      return 'http://localhost:5000/api';
+    })();
+    
+    // Fetch Meta Pixel ID from backend API
+    fetch(API_BASE_URL + '/config/meta-pixel-id')
+      .then(response => response.json())
+      .then(data => {
+        const pixelId = data.success ? data.pixelId : '1207218013516113';
+        initMetaPixel(pixelId);
+        // Update noscript fallback
+        const noscriptImg = document.querySelector('noscript img');
+        if (noscriptImg) {
+          noscriptImg.src = 'https://www.facebook.com/tr?id=' + pixelId + '&ev=PageView&noscript=1';
+        }
+      })
+      .catch(error => {
+        console.warn('Meta Pixel: Failed to fetch pixel ID from API, using fallback:', error);
+        initMetaPixel('1207218013516113');
+      });
+    </script>
+    <!-- End Meta Pixel Code -->
   </head>
   <body>
+    <!-- Meta Pixel noscript fallback (will be updated dynamically) -->
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1207218013516113&ev=PageView&noscript=1"
+    /></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

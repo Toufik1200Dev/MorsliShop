@@ -31,8 +31,15 @@ A full-stack MERN (MongoDB, Express.js, React.js, Node.js) e-commerce applicatio
 
 ### Prerequisites
 - Node.js (v18 or higher)
-- MongoDB Atlas account or local MongoDB
+- MongoDB (either local installation or MongoDB Atlas account)
 - Cloudinary account (for image storage)
+
+**MongoDB Setup Options:**
+- **Local MongoDB**: Install MongoDB locally (recommended for development)
+  - Download from: https://www.mongodb.com/try/download/community
+  - Or use MongoDB Compass GUI
+- **MongoDB Atlas**: Cloud-hosted MongoDB (recommended for production)
+  - Sign up at: https://www.mongodb.com/cloud/atlas
 
 ### Backend Setup
 
@@ -47,17 +54,37 @@ A full-stack MERN (MongoDB, Express.js, React.js, Node.js) e-commerce applicatio
    ```
 
 3. **Create `.env` file:**
+   
+   **For Local Development (using local MongoDB):**
    ```env
    PORT=5000
-   NODE_ENV=production
-   MONGODB_URI=your-mongodb-connection-string
+   NODE_ENV=development
+   # Leave MONGODB_URI empty to use local MongoDB (mongodb://localhost:27017/morsli-sport-shop)
+   # Or set custom database name: MONGODB_DB_NAME=your-db-name
    JWT_SECRET=your-super-secret-jwt-key
    JWT_EXPIRE=7d
-   FRONTEND_URL=your-frontend-url
+   FRONTEND_URL=http://localhost:5173
    CLOUDINARY_NAME=your-cloudinary-name
    CLOUDINARY_KEY=your-cloudinary-key
    CLOUDINARY_SECRET=your-cloudinary-secret
    ```
+   
+   **For Production (using MongoDB Atlas):**
+   ```env
+   PORT=5000
+   NODE_ENV=production
+   MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/database-name
+   JWT_SECRET=your-super-secret-jwt-key
+   JWT_EXPIRE=7d
+   FRONTEND_URL=https://your-frontend-url.com
+   CLOUDINARY_NAME=your-cloudinary-name
+   CLOUDINARY_KEY=your-cloudinary-key
+   CLOUDINARY_SECRET=your-cloudinary-secret
+   ```
+   
+   **Note:** The app automatically detects the database type:
+   - If `MONGODB_URI` is set → Uses MongoDB Atlas (Production)
+   - If `MONGODB_URI` is not set → Uses local MongoDB at `mongodb://localhost:27017/morsli-sport-shop`
 
 4. **Create admin user:**
    ```bash
@@ -154,25 +181,43 @@ Use these credentials to access the admin panel at `/admin/login`.
 
 ## 🌐 Deployment
 
-### Backend Deployment
+### 📖 Full Deployment Guide
 
-1. Set environment variables in your hosting platform
-2. Set start command: `npm start`
-3. Ensure MongoDB connection is allowed from hosting IP
+**👉 For detailed cPanel deployment instructions, see [CPANEL_DEPLOYMENT.md](./CPANEL_DEPLOYMENT.md)**
 
-### Frontend Deployment
+### Quick Deployment Summary
 
-1. Build the project: `npm run build`
-2. Deploy the `dist` folder to your static hosting
-3. Configure environment variable: `VITE_API_BASE_URL` with your backend URL
-4. Ensure SPA routing is configured (all routes → index.html)
+#### Backend Deployment
+
+1. Upload `Backend` folder to cPanel (`/home/hsdpazzk/backend/`)
+2. Install dependencies: `npm install --production`
+3. Create `.env` file with environment variables (see [Environment Variables](#-environment-variables))
+4. Setup Node.js App in cPanel
+5. Create admin user: `node scripts/createAdmin.js`
+6. Start the application
+
+#### Frontend Deployment
+
+1. Build locally:
+   ```bash
+   cd Frontend
+   npm run build
+   ```
+2. Upload contents of `Frontend/dist/` to `/public_html/` in cPanel
+3. Ensure `.htaccess` file is present (included in dist folder)
+4. Set `VITE_API_BASE_URL` in `.env.production` before building
+
+**💡 Tip:** Use `build-production.sh` (Linux/Mac) or `build-production.bat` (Windows) for automated builds.
 
 ## 📝 Environment Variables
 
 ### Backend (.env)
 - `PORT` - Server port (default: 5000)
 - `NODE_ENV` - Environment (development/production)
-- `MONGODB_URI` - MongoDB connection string
+- `MONGODB_URI` - MongoDB connection string (optional)
+  - **If set**: Uses MongoDB Atlas (production)
+  - **If not set**: Uses local MongoDB at `mongodb://localhost:27017/morsli-sport-shop`
+- `MONGODB_DB_NAME` - Custom database name for local MongoDB (optional, default: `morsli-sport-shop`)
 - `JWT_SECRET` - JWT signing secret
 - `JWT_EXPIRE` - JWT expiration time
 - `FRONTEND_URL` - Frontend URL for CORS

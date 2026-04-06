@@ -1,21 +1,32 @@
-import Order from '../models/Order.js';
-import Product from '../models/Product.js';
+const Order = require('../models/Order');
+const Product = require('../models/Product');
+const { trackPurchase } = require('../utils/metaConversionAPI');
 
 // @desc    Get all orders
 // @route   GET /api/orders
 // @access  Private/Admin
-export const getOrders = async (req, res, next) => {
+const getOrders = async (req, res, next) => {
   try {
     const { status } = req.query;
     
     let query = {};
     if (status && status !== 'all') {
       query.status = status;
+    } else if (!status || status === 'all') {
+      // By default, exclude deleted orders unless explicitly requested
+      // Only show deleted orders if status='deleted' is explicitly passed
+      query.status = { $ne: 'deleted' };
     }
 
     const orders = await Order.find(query)
       .populate('items.productId', 'Product_name Product_img')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean(); // Use lean() for better performance
+
+    // Set cache-control headers to prevent caching
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
 
     res.status(200).json({
       success: true,
@@ -30,7 +41,7 @@ export const getOrders = async (req, res, next) => {
 // @desc    Get single order
 // @route   GET /api/orders/:id
 // @access  Private/Admin
-export const getOrder = async (req, res, next) => {
+const getOrder = async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id)
       .populate('items.productId');
@@ -54,7 +65,7 @@ export const getOrder = async (req, res, next) => {
 // @desc    Create order
 // @route   POST /api/orders
 // @access  Public
-export const createOrder = async (req, res, next) => {
+const createOrder = async (req, res, next) => {
   try {
     const {
       clientName,
@@ -78,7 +89,10 @@ export const createOrder = async (req, res, next) => {
       });
     }
 
-    // Verify products exist
+    // Verify products exist and normalize items
+    const normalizedItems = [];
+    let productForDelivery = null;
+    
     for (const item of items) {
       if (item.productId) {
         const product = await Product.findById(item.productId);
@@ -88,8 +102,33 @@ export const createOrder = async (req, res, next) => {
             error: `Product with ID ${item.productId} not found`,
           });
         }
+        // Store first product for reference (delivery price is calculated on frontend)
+        if (!productForDelivery) {
+          productForDelivery = product;
+        }
       }
+      
+      // Normalize item data - ensure all fields are properly set
+      normalizedItems.push({
+        productId: item.productId,
+        productName: item.productName || item.name || item.Product_name || 'Produit',
+        quantity: parseInt(item.quantity) || 1,
+        price: parseFloat(item.price) || 0,
+        size: item.size ? String(item.size).trim() : undefined,
+        color: item.color ? String(item.color).trim() : undefined,
+      });
     }
+
+    // Delivery price calculation logic:
+    // - Frontend calculates delivery price based on:
+    //   1. Product delivery_type ('standard', 'gratuite', 'personnalisé')
+    //   2. Product delivery_price (extra price for 'personnalisé')
+    //   3. Wilaya-based pricing from delivery-pricing.js (bureau/domicile)
+    // - For 'standard': uses wilaya pricing from delivery-pricing.js
+    // - For 'personnalisé': wilaya pricing + product.delivery_price
+    // - For 'gratuite': 0 (free delivery)
+    // - Backend stores the calculated deliveryPrice from frontend
+    const calculatedDeliveryPrice = parseFloat(deliveryPrice) || 0;
 
     const order = await Order.create({
       clientName: String(clientName).trim(),
@@ -98,12 +137,29 @@ export const createOrder = async (req, res, next) => {
       address: String(address || '').trim(),
       city: String(city || '').trim(),
       wilaya: String(wilaya || '').trim(),
-      items: Array.isArray(items) ? items : [],
+      items: normalizedItems,
       subtotal: parseFloat(subtotal) || 0,
-      deliveryPrice: parseFloat(deliveryPrice) || 0,
+      deliveryPrice: calculatedDeliveryPrice,
       total: parseFloat(total) || 0,
       deliveryType: String(deliveryType || 'bureau').trim(),
       status: 'pending',
+    });
+
+    // Update product analytics (non-blocking)
+    normalizedItems.forEach(item => {
+      if (item.productId) {
+        Product.findByIdAndUpdate(item.productId, {
+          $inc: {
+            'analytics.orders': 1,
+            'analytics.revenue': parseFloat(item.price) * (parseInt(item.quantity) || 1)
+          }
+        }).catch(err => console.error('Error updating product analytics:', err));
+      }
+    });
+
+    // Track Purchase event with Meta Conversion API (non-blocking)
+    trackPurchase(order, req).catch(err => {
+      console.error('Error tracking purchase with Meta Conversion API:', err);
     });
 
     res.status(201).json({
@@ -118,7 +174,7 @@ export const createOrder = async (req, res, next) => {
 // @desc    Update order status
 // @route   PUT /api/orders/:id/status
 // @access  Private/Admin
-export const updateOrderStatus = async (req, res, next) => {
+const updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
 
@@ -160,7 +216,12 @@ export const updateOrderStatus = async (req, res, next) => {
         new: true,
         runValidators: true,
       }
-    );
+    ).lean();
+
+    // Set cache-control headers to prevent caching
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
 
     res.status(200).json({
       success: true,
@@ -174,7 +235,7 @@ export const updateOrderStatus = async (req, res, next) => {
 // @desc    Delete order
 // @route   DELETE /api/orders/:id
 // @access  Private/Admin
-export const deleteOrder = async (req, res, next) => {
+const deleteOrder = async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id);
 
@@ -186,6 +247,11 @@ export const deleteOrder = async (req, res, next) => {
     }
 
     await order.deleteOne();
+
+    // Set cache-control headers to prevent caching
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
 
     res.status(200).json({
       success: true,
@@ -199,7 +265,7 @@ export const deleteOrder = async (req, res, next) => {
 // @desc    Delete old orders
 // @route   DELETE /api/orders/cleanup
 // @access  Private/Admin
-export const deleteOldOrders = async (req, res, next) => {
+const deleteOldOrders = async (req, res, next) => {
   try {
     const deletedCount = await Order.deleteOldOrders();
     
@@ -213,3 +279,11 @@ export const deleteOldOrders = async (req, res, next) => {
   }
 };
 
+module.exports = {
+  getOrders,
+  getOrder,
+  createOrder,
+  updateOrderStatus,
+  deleteOrder,
+  deleteOldOrders,
+};

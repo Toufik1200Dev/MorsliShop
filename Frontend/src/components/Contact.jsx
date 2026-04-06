@@ -13,14 +13,16 @@ import {
   Phone,
   LocationOn,
   Email,
+  Facebook,
+  WhatsApp,
 } from "@mui/icons-material";
 
 export default function Contact() {
   return (
     <Box sx={{ 
-      background: 'linear-gradient(135deg, #000000 0%, #0a0a0a 50%, #111111 100%)', 
+      background: '#ffffff', 
       minHeight: '100vh', 
-      color: '#fff',
+      color: '#000000',
       pt: { xs: 10, sm: 12 },
       pb: 8
     }}>
@@ -32,10 +34,7 @@ export default function Contact() {
               fontWeight: 900, 
               mb: 2,
               fontSize: { xs: '2rem', sm: '3rem', md: '4rem' },
-              background: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 50%, #ffffff 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
+              color: '#000000',
             }}
           >
             Contactez-nous
@@ -43,7 +42,7 @@ export default function Contact() {
           <Typography 
             variant="h6" 
             sx={{ 
-              color: '#94a3b8',
+              color: '#666666',
               maxWidth: '600px',
               mx: 'auto',
               fontSize: { xs: '1rem', sm: '1.1rem' }
@@ -57,11 +56,10 @@ export default function Contact() {
           {/* Contact Cards */}
           <Grid item xs={12} md={6}>
             <Card sx={{ 
-              background: 'rgba(17, 17, 17, 0.8)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(0, 212, 255, 0.2)',
+              background: '#ffffff',
+              border: '1px solid #e0e0e0',
               borderRadius: 3,
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               height: '100%',
             }}>
               <CardContent sx={{ p: 4 }}>
@@ -70,7 +68,7 @@ export default function Contact() {
                   sx={{ 
                     fontWeight: 800,
                     mb: 4,
-                    color: '#00d4ff',
+                    color: '#000000',
                     textAlign: 'center'
                   }}
                 >
@@ -84,8 +82,8 @@ export default function Contact() {
                     gap: 2,
                     p: 2,
                     borderRadius: 2,
-                    background: 'rgba(0, 212, 255, 0.05)',
-                    border: '1px solid rgba(0, 212, 255, 0.1)',
+                    background: '#f5f5f5',
+                    border: '1px solid #e0e0e0',
                   }}>
                     <Box sx={{
                       display: 'flex',
@@ -94,16 +92,16 @@ export default function Contact() {
                       width: 50,
                       height: 50,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 184, 212, 0.15) 100%)',
-                      border: '1px solid rgba(0, 212, 255, 0.3)',
+                      background: '#000000',
+                      border: '1px solid #000000',
                     }}>
-                      <Phone sx={{ color: '#00d4ff', fontSize: 24 }} />
+                      <Phone sx={{ color: '#ffffff', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', mb: 0.5 }}>
+                      <Typography variant="body2" sx={{ color: '#666666', mb: 0.5 }}>
                         Téléphone
                       </Typography>
-                      <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="h6" sx={{ color: '#000000', fontWeight: 600 }}>
                         +213 672 108 091
                       </Typography>
                     </Box>
@@ -115,8 +113,8 @@ export default function Contact() {
                     gap: 2,
                     p: 2,
                     borderRadius: 2,
-                    background: 'rgba(0, 212, 255, 0.05)',
-                    border: '1px solid rgba(0, 212, 255, 0.1)',
+                    background: '#f5f5f5',
+                    border: '1px solid #e0e0e0',
                   }}>
                     <Box sx={{
                       display: 'flex',
@@ -125,30 +123,45 @@ export default function Contact() {
                       width: 50,
                       height: 50,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 184, 212, 0.15) 100%)',
-                      border: '1px solid rgba(0, 212, 255, 0.3)',
+                      background: '#000000',
+                      border: '1px solid #000000',
                     }}>
-                      <Phone sx={{ color: '#00d4ff', fontSize: 24 }} />
+                      <Phone sx={{ color: '#ffffff', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', mb: 0.5 }}>
+                      <Typography variant="body2" sx={{ color: '#666666', mb: 0.5 }}>
                         Téléphone
                       </Typography>
-                      <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="h6" sx={{ color: '#000000', fontWeight: 600 }}>
                         +213 792 390 974
                       </Typography>
                     </Box>
                   </Box>
 
-                  <Box sx={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: 2,
-                    p: 2,
-                    borderRadius: 2,
-                    background: 'rgba(0, 212, 255, 0.05)',
-                    border: '1px solid rgba(0, 212, 255, 0.1)',
-                  }}>
+                  <Box 
+                    component="a"
+                    href="https://wa.me/213557862386"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: 2,
+                      p: 2,
+                      borderRadius: 2,
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
+                      textDecoration: 'none',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      '&:hover': {
+                        background: '#e8f5e9',
+                        borderColor: '#25D366',
+                        transform: 'translateY(-2px)',
+                        boxShadow: '0 4px 12px rgba(37, 211, 102, 0.2)',
+                      },
+                    }}
+                  >
                     <Box sx={{
                       display: 'flex',
                       alignItems: 'center',
@@ -156,30 +169,43 @@ export default function Contact() {
                       width: 50,
                       height: 50,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 184, 212, 0.15) 100%)',
-                      border: '1px solid rgba(0, 212, 255, 0.3)',
+                      background: '#25D366',
+                      border: '1px solid #25D366',
                     }}>
-                      <Phone sx={{ color: '#00d4ff', fontSize: 24 }} />
+                      <WhatsApp sx={{ color: '#ffffff', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', mb: 0.5 }}>
-                        Téléphone
+                      <Typography variant="body2" sx={{ color: '#666666', mb: 0.5 }}>
+                        WhatsApp
                       </Typography>
-                      <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="h6" sx={{ color: '#000000', fontWeight: 600 }}>
                         +213 557 862 386
                       </Typography>
                     </Box>
                   </Box>
 
-                  <Box sx={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: 2,
-                    p: 2,
-                    borderRadius: 2,
-                    background: 'rgba(0, 212, 255, 0.05)',
-                    border: '1px solid rgba(0, 212, 255, 0.1)',
-                  }}>
+                  <Box 
+                    component="a"
+                    href="mailto:morslisport97@gmail.com"
+                    sx={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: 2,
+                      p: 2,
+                      borderRadius: 2,
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
+                      textDecoration: 'none',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      '&:hover': {
+                        background: '#e3f2fd',
+                        borderColor: '#1976d2',
+                        transform: 'translateY(-2px)',
+                        boxShadow: '0 4px 12px rgba(25, 118, 210, 0.2)',
+                      },
+                    }}
+                  >
                     <Box sx={{
                       display: 'flex',
                       alignItems: 'center',
@@ -187,17 +213,17 @@ export default function Contact() {
                       width: 50,
                       height: 50,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 184, 212, 0.15) 100%)',
-                      border: '1px solid rgba(0, 212, 255, 0.3)',
+                      background: '#1976d2',
+                      border: '1px solid #1976d2',
                     }}>
-                      <Email sx={{ color: '#00d4ff', fontSize: 24 }} />
+                      <Email sx={{ color: '#ffffff', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', mb: 0.5 }}>
+                      <Typography variant="body2" sx={{ color: '#666666', mb: 0.5 }}>
                         Email
                       </Typography>
-                      <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 600 }}>
-                        contact@morslisport.com
+                      <Typography variant="h6" sx={{ color: '#000000', fontWeight: 600 }}>
+                        morslisport97@gmail.com
                       </Typography>
                     </Box>
                   </Box>
@@ -208,8 +234,8 @@ export default function Contact() {
                     gap: 2,
                     p: 2,
                     borderRadius: 2,
-                    background: 'rgba(0, 212, 255, 0.05)',
-                    border: '1px solid rgba(0, 212, 255, 0.1)',
+                    background: '#f5f5f5',
+                    border: '1px solid #e0e0e0',
                   }}>
                     <Box sx={{
                       display: 'flex',
@@ -218,17 +244,19 @@ export default function Contact() {
                       width: 50,
                       height: 50,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 184, 212, 0.15) 100%)',
-                      border: '1px solid rgba(0, 212, 255, 0.3)',
+                      background: '#000000',
+                      border: '1px solid #000000',
                     }}>
-                      <LocationOn sx={{ color: '#00d4ff', fontSize: 24 }} />
+                      <LocationOn sx={{ color: '#ffffff', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', mb: 0.5 }}>
+                      <Typography variant="body2" sx={{ color: '#666666', mb: 0.5 }}>
                         Localisation
                       </Typography>
-                      <Typography variant="h6" sx={{ color: '#ffffff', fontWeight: 600 }}>
-                        Algérie
+                      <Typography variant="h6" sx={{ color: '#000000', fontWeight: 600, lineHeight: 1.4 }}>
+                        Lhamiz, Alger
+                        <br />
+                        <span style={{ fontSize: '0.9em', fontWeight: 500 }}>Algeria</span>
                       </Typography>
                     </Box>
                   </Box>
@@ -242,11 +270,10 @@ export default function Contact() {
             <Stack spacing={4}>
               {/* Social Media */}
               <Card sx={{ 
-                background: 'rgba(17, 17, 17, 0.8)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid rgba(0, 212, 255, 0.2)',
+                background: '#ffffff',
+                border: '1px solid #e0e0e0',
                 borderRadius: 3,
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               }}>
                 <CardContent sx={{ p: 4 }}>
                   <Typography 
@@ -254,13 +281,33 @@ export default function Contact() {
                     sx={{ 
                       fontWeight: 800,
                       mb: 3,
-                      color: '#00d4ff',
+                      color: '#000000',
                       textAlign: 'center'
                     }}
                   >
                     Suivez-nous
                   </Typography>
-                  <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+                    <IconButton
+                      component="a"
+                      href="https://www.facebook.com/morslisportshop/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        background: "#1877F2",
+                        color: "white",
+                        width: 60,
+                        height: 60,
+                        boxShadow: '0 4px 20px rgba(24, 119, 242, 0.4)',
+                        "&:hover": {
+                          transform: 'scale(1.1)',
+                          boxShadow: '0 6px 30px rgba(24, 119, 242, 0.6)',
+                        },
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
+                      <Facebook sx={{ fontSize: 32 }} />
+                    </IconButton>
                     <IconButton
                       component="a"
                       href="https://www.instagram.com/morsli_sport.shop?igsh=MXg5bzIxMjFvOGluMA=="
@@ -281,13 +328,60 @@ export default function Contact() {
                     >
                       <Instagram sx={{ fontSize: 32 }} />
                     </IconButton>
+                    <IconButton
+                      component="a"
+                      href="https://wa.me/213557862386"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        background: "#25D366",
+                        color: "white",
+                        width: 60,
+                        height: 60,
+                        boxShadow: '0 4px 20px rgba(37, 211, 102, 0.4)',
+                        "&:hover": {
+                          transform: 'scale(1.1)',
+                          boxShadow: '0 6px 30px rgba(37, 211, 102, 0.6)',
+                        },
+                        transition: 'all 0.3s ease',
+                      }}
+                    >
+                      <WhatsApp sx={{ fontSize: 32 }} />
+                    </IconButton>
+                    <IconButton
+                      sx={{
+                        background: "#000000",
+                        color: "white",
+                        width: 60,
+                        height: 60,
+                        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+                        "&:hover": {
+                          transform: 'scale(1.1)',
+                          boxShadow: '0 6px 30px rgba(0, 0, 0, 0.6)',
+                        },
+                        transition: 'all 0.3s ease',
+                        cursor: 'default',
+                      }}
+                      disabled
+                    >
+                      <svg
+                        width="32"
+                        height="32"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                      </svg>
+                    </IconButton>
                   </Box>
                   <Typography 
                     variant="body1" 
                     sx={{ 
                       textAlign: 'center', 
-                      color: '#94a3b8',
-                      fontWeight: 600
+                      color: '#666666',
+                      fontWeight: 600,
+                      mb: 1
                     }}
                   >
                     @morsli_sport.shop
@@ -297,11 +391,10 @@ export default function Contact() {
 
               {/* Business Hours */}
               <Card sx={{ 
-                background: 'rgba(17, 17, 17, 0.8)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid rgba(0, 212, 255, 0.2)',
+                background: '#ffffff',
+                border: '1px solid #e0e0e0',
                 borderRadius: 3,
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               }}>
                 <CardContent sx={{ p: 4 }}>
                   <Typography 
@@ -309,7 +402,7 @@ export default function Contact() {
                     sx={{ 
                       fontWeight: 800,
                       mb: 3,
-                      color: '#00d4ff',
+                      color: '#000000',
                       textAlign: 'center'
                     }}
                   >
@@ -319,91 +412,91 @@ export default function Contact() {
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(0, 212, 255, 0.05)',
-                      border: '1px solid rgba(0, 212, 255, 0.1)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Lundi
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         8:00 - 18:00
                       </Typography>
                     </Box>
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(0, 212, 255, 0.05)',
-                      border: '1px solid rgba(0, 212, 255, 0.1)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Mardi
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         8:00 - 18:00
                       </Typography>
                     </Box>
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(0, 212, 255, 0.05)',
-                      border: '1px solid rgba(0, 212, 255, 0.1)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Mercredi
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         8:00 - 18:00
                       </Typography>
                     </Box>
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(0, 212, 255, 0.05)',
-                      border: '1px solid rgba(0, 212, 255, 0.1)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Jeudi
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         8:00 - 18:00
                       </Typography>
                     </Box>
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(212, 255, 0, 0.05)',
-                      border: '1px solid rgba(212, 255, 0, 0.2)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Vendredi
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         Fermé
                       </Typography>
                     </Box>
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(0, 212, 255, 0.05)',
-                      border: '1px solid rgba(0, 212, 255, 0.1)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Samedi
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         8:00 - 18:00
                       </Typography>
                     </Box>
                     <Box sx={{ 
                       p: 2, 
                       borderRadius: 2,
-                      background: 'rgba(0, 212, 255, 0.05)',
-                      border: '1px solid rgba(0, 212, 255, 0.1)',
+                      background: '#f5f5f5',
+                      border: '1px solid #e0e0e0',
                     }}>
-                      <Typography variant="body1" sx={{ color: '#ffffff', fontWeight: 600 }}>
+                      <Typography variant="body1" sx={{ color: '#000000', fontWeight: 600 }}>
                         Dimanche
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+                      <Typography variant="body2" sx={{ color: '#666666' }}>
                         8:00 - 18:00
                       </Typography>
                     </Box>

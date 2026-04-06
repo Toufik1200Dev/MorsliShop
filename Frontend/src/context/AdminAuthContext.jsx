@@ -4,10 +4,6 @@ import { setAuthToken } from '../api/config';
 
 const AdminAuthContext = createContext(null);
 
-// Admin credentials (hardcoded for now - can be moved to backend)
-const ADMIN_EMAIL = 'morslisport97@gmail.com';
-const ADMIN_PASSWORD = 'MorsliSport99@T';
-
 export const AdminAuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,7 +39,7 @@ export const AdminAuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      // Try to login with API
+      // Login with API - backend handles authentication
       const response = await apiLogin(email, password);
       
       // Check if user is admin (response format: { data: { role, email, ... } })
@@ -57,15 +53,8 @@ export const AdminAuthProvider = ({ children }) => {
         return { success: false, error: 'Access denied. Admin credentials required.' };
       }
     } catch (error) {
-      // If API fails, fallback to hardcoded admin credentials for local development
-      if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-        localStorage.setItem('adminSession', 'authenticated');
-        setIsAuthenticated(true);
-        setUser({ email, role: 'admin' });
-        return { success: true };
-      } else {
-        return { success: false, error: error.message || 'Invalid email or password' };
-      }
+      // Return error from API
+      return { success: false, error: error.message || 'Invalid email or password' };
     }
   };
 

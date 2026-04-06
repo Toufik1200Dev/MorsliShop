@@ -1,21 +1,33 @@
 import apiCall from './config.js';
 
 // Get all orders (admin only)
-export const getOrders = async (status = null) => {
-  const endpoint = status ? `/orders?status=${status}` : '/orders';
+export const getOrders = async (status = null, forceRefresh = false) => {
+  let endpoint = status ? `/orders?status=${status}` : '/orders';
+  
+  // Add cache-busting timestamp if force refresh is requested
+  if (forceRefresh) {
+    const separator = endpoint.includes('?') ? '&' : '?';
+    endpoint = `${endpoint}${separator}t=${Date.now()}`;
+  }
+  
+  console.log('[API] [Get Orders] Fetching orders from:', endpoint);
   const orders = await apiCall(endpoint);
+  console.log('[API] [Get Orders] Received orders:', Array.isArray(orders) ? `${orders.length} orders` : 'not an array');
   
   // Ensure orders is always an array
   if (!Array.isArray(orders)) {
-    console.warn('Orders is not an array:', orders);
+    console.warn('[API] [Get Orders] Orders is not an array:', orders);
     return [];
   }
   
   // Normalize MongoDB _id to id for compatibility and ensure it's a string
-  return orders.map(order => ({
+  const normalized = orders.map(order => ({
     ...order,
     id: String(order._id || order.id || ''),
   }));
+  
+  console.log('[API] [Get Orders] Normalized orders count:', normalized.length);
+  return normalized;
 };
 
 // Get single order (admin only)

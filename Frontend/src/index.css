@@ -17,4 +17,37 @@
   body.arabic-font, .arabic-font * {
     font-family: 'Cairo', Arial, sans-serif !important;
   }
+}
+
+/* Custom hover effects for navigation buttons */
+.nav-button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-button::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #000000;
+  transition: width 0.3s ease;
+}
+
+.nav-button:not(.active):hover::before {
+  width: 100%;
+}
+
+.nav-button:not(.active):hover {
+  color: #000000 !important;
+  background-color: transparent !important;
+  transform: translateY(-2px) !important;
+  border-bottom-color: transparent !important;
+}
+
+.nav-button.active {
+  border-bottom-color: #000000 !important;
 } 

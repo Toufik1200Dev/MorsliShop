@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Base path for assets - use absolute paths from root
+  base: '/',
   plugins: [
     react({
       jsxRuntime: 'automatic',
@@ -21,20 +23,24 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
-          // Keep all React-related code together to prevent loading order issues
+          // Simplified chunking: Put ALL React and React-dependent code together
+          // This ensures React is always available before MUI tries to use hooks
           if (id.includes('node_modules')) {
-            // All React code in one chunk to ensure proper loading order
-            if (id.includes('react') || id.includes('use-sync-external-store')) {
+            // Everything that needs React goes in one chunk
+            if (
+              id.includes('react') ||
+              id.includes('@mui') ||
+              id.includes('@emotion') ||
+              id.includes('@reduxjs/toolkit') ||
+              id.includes('react-router') ||
+              id.includes('react-redux') ||
+              id.includes('react-color') ||
+              id.includes('use-sync-external-store') ||
+              id.includes('scheduler')
+            ) {
               return 'vendor-react';
             }
-            // MUI and Emotion together
-            if (id.includes('@mui') || id.includes('@emotion')) {
-              return 'vendor-mui';
-            }
-            // Redux (but not react-redux, it's in vendor-react)
-            if (id.includes('@reduxjs/toolkit') || (id.includes('redux') && !id.includes('react-redux'))) {
-              return 'vendor-redux';
-            }
+            // Everything else
             return 'vendor-other';
           }
         },
@@ -49,6 +55,11 @@ export default defineConfig({
     // Optimize asset handling
     assetsInlineLimit: 4096, // Inline small assets (< 4KB)
     reportCompressedSize: false, // Faster builds
+    // Ensure proper chunk loading order
+    commonjsOptions: {
+      include: [/node_modules/],
+      transformMixedEsModules: true,
+    },
   },
   // Optimize dependencies
   optimizeDeps: {
@@ -72,10 +83,8 @@ export default defineConfig({
     },
   },
   resolve: {
-    dedupe: ['react', 'react-dom', 'prop-types'],
+    dedupe: ['react', 'react-dom', 'prop-types', '@emotion/react', '@emotion/styled'],
     alias: {
-      // Ensure prop-types is resolved correctly
-      'prop-types': 'prop-types',
       // Ensure React is always resolved to the same instance
       'react': 'react',
       'react-dom': 'react-dom',

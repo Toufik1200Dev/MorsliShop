@@ -1,8 +1,8 @@
-import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
 // Protect routes - require authentication
-export const protect = async (req, res, next) => {
+const protect = async (req, res, next) => {
   let token;
 
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
@@ -40,7 +40,7 @@ export const protect = async (req, res, next) => {
 };
 
 // Restrict routes to admin only
-export const admin = (req, res, next) => {
+const admin = (req, res, next) => {
   if (req.user && req.user.role === 'admin') {
     next();
   } else {
@@ -51,3 +51,4 @@ export const admin = (req, res, next) => {
   }
 };
 
+module.exports = { protect, admin };

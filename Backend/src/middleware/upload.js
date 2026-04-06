@@ -1,5 +1,5 @@
-import multer from 'multer';
-import { uploadImageToCloudinary } from '../config/cloudinary.js';
+const multer = require('multer');
+const { uploadImageToCloudinary } = require('../config/cloudinary');
 
 // Configure multer for memory storage (we'll upload directly to Cloudinary)
 const storage = multer.memoryStorage();
@@ -17,7 +17,7 @@ const fileFilter = (req, file, cb) => {
 };
 
 // Configure multer (no file size limit - Cloudinary will handle large files)
-export const upload = multer({
+const upload = multer({
   storage: storage,
   limits: {
     fileSize: 100 * 1024 * 1024, // 100MB limit per file (Cloudinary's max)
@@ -27,7 +27,7 @@ export const upload = multer({
 });
 
 // Middleware to upload images to Cloudinary and attach URLs to req.body
-export const uploadToCloudinary = async (req, res, next) => {
+const uploadToCloudinary = async (req, res, next) => {
   try {
     // Parse JSON strings from form data
     if (req.body.Product_sizes && typeof req.body.Product_sizes === 'string') {
@@ -82,3 +82,4 @@ export const uploadToCloudinary = async (req, res, next) => {
   }
 };
 
+module.exports = { upload, uploadToCloudinary };

@@ -1,5 +1,5 @@
-import { v2 as cloudinary } from 'cloudinary';
-import dotenv from 'dotenv';
+const { v2: cloudinary } = require('cloudinary');
+const dotenv = require('dotenv');
 
 dotenv.config();
 
@@ -12,7 +12,7 @@ cloudinary.config({
 });
 
 // Upload image to Cloudinary (no file size limit - Cloudinary handles large files)
-export const uploadImageToCloudinary = async (fileBuffer, folder = 'morsli-sport-shop') => {
+const uploadImageToCloudinary = async (fileBuffer, folder = 'morsli-sport-shop') => {
   return new Promise((resolve, reject) => {
     cloudinary.uploader.upload_stream(
       {
@@ -38,7 +38,7 @@ export const uploadImageToCloudinary = async (fileBuffer, folder = 'morsli-sport
 };
 
 // Delete image from Cloudinary by URL
-export const deleteImageFromCloudinary = async (imageUrl) => {
+const deleteImageFromCloudinary = async (imageUrl) => {
   try {
     // Extract public_id from Cloudinary URL
     const urlParts = imageUrl.split('/');
@@ -76,5 +76,8 @@ export const deleteImageFromCloudinary = async (imageUrl) => {
   }
 };
 
-export default cloudinary;
-
+module.exports = {
+  uploadImageToCloudinary,
+  deleteImageFromCloudinary,
+  cloudinary,
+};

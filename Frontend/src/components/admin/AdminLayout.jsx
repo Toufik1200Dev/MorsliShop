@@ -22,6 +22,7 @@ import {
   ShoppingCart as OrdersIcon,
   Home as HomeIcon,
   SportsSoccer as SportsIcon,
+  Analytics as AnalyticsIcon,
 } from '@mui/icons-material';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
@@ -46,19 +47,20 @@ const AdminLayout = () => {
   const menuItems = [
     { text: 'Mes Produits', icon: ProductsIcon, path: '/admin/products' },
     { text: 'Commandes', icon: OrdersIcon, path: '/admin/orders' },
+    { text: 'Analyses', icon: AnalyticsIcon, path: '/admin/analyses' },
   ];
 
   const drawer = (
-    <Box sx={{ height: '100%', background: '#000000', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ height: '100%', background: '#ffffff', display: 'flex', flexDirection: 'column', borderRight: '1px solid #e0e0e0' }}>
       <Toolbar
         sx={{
-          background: '#0a0a0a',
-          color: '#fff',
+          background: '#ffffff',
+          color: '#000000',
           minHeight: '80px !important',
           display: 'flex',
           alignItems: 'center',
           px: 3,
-          borderBottom: '1px solid rgba(0, 212, 255, 0.2)',
+          borderBottom: '1px solid #e0e0e0',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -70,21 +72,21 @@ const AdminLayout = () => {
               width: 40,
               height: 40,
               borderRadius: '10px',
-              background: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 100%)',
+              background: '#000000',
             }}
           >
-            <SportsIcon sx={{ fontSize: 24, color: '#000' }} />
+            <SportsIcon sx={{ fontSize: 24, color: '#ffffff' }} />
           </Box>
           <Typography variant="h6" noWrap component="div" sx={{ 
             fontWeight: 700, 
             fontSize: '1.1rem',
-            color: '#00d4ff',
+            color: '#000000',
           }}>
             Morsli Sport
           </Typography>
         </Box>
       </Toolbar>
-      <List sx={{ px: 2, pt: 3, flex: 1, background: '#000000' }}>
+      <List sx={{ px: 2, pt: 3, flex: 1, background: '#ffffff' }}>
         {menuItems.map((item) => (
           <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
             <ListItemButton
@@ -99,19 +101,19 @@ const AdminLayout = () => {
                 px: 2,
                 transition: 'all 0.2s ease',
                 '&:hover': {
-                  backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                  backgroundColor: '#f5f5f5',
                 },
                 '&.Mui-selected': {
-                  background: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 100%)',
-                  color: '#000',
+                  background: '#000000',
+                  color: '#ffffff',
                   '&:hover': {
-                    backgroundColor: '#00b8d4',
+                    backgroundColor: '#333333',
                   },
                   '& .MuiListItemIcon-root': {
-                    color: '#fff',
+                    color: '#ffffff',
                   },
                   '& .MuiListItemText-primary': {
-                    color: '#fff',
+                    color: '#ffffff',
                     fontWeight: 600,
                   },
                 },
@@ -119,7 +121,7 @@ const AdminLayout = () => {
             >
               <ListItemIcon
                 sx={{
-                  color: location.pathname === item.path ? '#fff' : '#9ca3af',
+                  color: location.pathname === item.path ? '#ffffff' : '#666666',
                   minWidth: 40,
                   transition: 'all 0.2s ease',
                 }}
@@ -131,27 +133,27 @@ const AdminLayout = () => {
                 primaryTypographyProps={{
                   fontWeight: location.pathname === item.path ? 600 : 500,
                   fontSize: '0.95rem',
-                  color: location.pathname === item.path ? '#fff' : '#d1d5db',
+                  color: location.pathname === item.path ? '#ffffff' : '#000000',
                 }}
               />
             </ListItemButton>
           </ListItem>
         ))}
       </List>
-      <Box sx={{ p: 2, borderTop: '1px solid rgba(0, 212, 255, 0.2)' }}>
+      <Box sx={{ p: 2, borderTop: '1px solid #e0e0e0' }}>
         <ListItemButton
           onClick={() => navigate('/')}
           sx={{
             borderRadius: 2,
             py: 1.2,
             px: 2,
-            color: '#00d4ff',
+            color: '#000000',
             '&:hover': {
-              backgroundColor: 'rgba(0, 212, 255, 0.1)',
+              backgroundColor: '#f5f5f5',
             },
           }}
         >
-          <ListItemIcon sx={{ color: '#00d4ff', minWidth: 40 }}>
+          <ListItemIcon sx={{ color: '#000000', minWidth: 40 }}>
             <HomeIcon />
           </ListItemIcon>
           <ListItemText 
@@ -159,6 +161,7 @@ const AdminLayout = () => {
             primaryTypographyProps={{
               fontWeight: 500,
               fontSize: '0.95rem',
+              color: '#000000',
             }}
           />
         </ListItemButton>
@@ -174,10 +177,10 @@ const AdminLayout = () => {
         justifyContent: 'center', 
         alignItems: 'center', 
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #000000 0%, #0a0a0a 50%, #111111 100%)',
+        background: '#ffffff',
       }}>
-        <CircularProgress sx={{ color: '#00d4ff', mb: 2 }} />
-        <Typography sx={{ color: '#94a3b8', fontWeight: 500, letterSpacing: 1 }}>Chargement...</Typography>
+        <CircularProgress sx={{ color: '#000000', mb: 2 }} />
+        <Typography sx={{ color: '#666666', fontWeight: 500, letterSpacing: 1 }}>Chargement...</Typography>
       </Box>
     );
   }
@@ -190,9 +193,9 @@ const AdminLayout = () => {
         sx={{
           width: { sm: `calc(100% - ${drawerWidth}px)` },
           ml: { sm: `${drawerWidth}px` },
-          background: '#0a0a0a',
-          boxShadow: 'none',
-          borderBottom: '1px solid rgba(0, 212, 255, 0.2)',
+          background: '#ffffff',
+          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+          borderBottom: '1px solid #e0e0e0',
         }}
       >
         <Toolbar sx={{ minHeight: '75px !important', px: { xs: 2, sm: 3 } }}>
@@ -204,10 +207,10 @@ const AdminLayout = () => {
             sx={{ 
               mr: 2, 
               display: { sm: 'none' }, 
-              color: '#94a3b8',
+              color: '#666666',
               '&:hover': {
-                backgroundColor: 'rgba(0, 212, 255, 0.1)',
-                color: '#00d4ff',
+                backgroundColor: '#f5f5f5',
+                color: '#000000',
               },
             }}
           >
@@ -219,7 +222,7 @@ const AdminLayout = () => {
             component="div" 
             sx={{ 
               flexGrow: 1, 
-              color: '#00d4ff',
+              color: '#000000',
               fontWeight: 600,
               fontSize: { xs: '1rem', sm: '1.3rem' },
               letterSpacing: 0.5,
@@ -250,7 +253,7 @@ const AdminLayout = () => {
                   width: 'auto',
                   maxWidth: { sm: 80, md: 100 },
                   objectFit: 'contain',
-                  filter: 'drop-shadow(0 4px 12px rgba(0, 212, 255, 0.3))',
+                  filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2))',
                   transition: 'transform 0.3s ease',
                   '&:hover': {
                     transform: 'scale(1.05)',
@@ -270,7 +273,7 @@ const AdminLayout = () => {
                   maxWidth: { sm: 80, md: 100 },
                   objectFit: 'contain',
                   borderRadius: '4px',
-                  filter: 'drop-shadow(0 4px 12px rgba(0, 212, 255, 0.3))',
+                  filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2))',
                   transition: 'transform 0.3s ease',
                   '&:hover': {
                     transform: 'scale(1.05)',
@@ -286,11 +289,11 @@ const AdminLayout = () => {
             <IconButton
               onClick={() => navigate('/')}
               sx={{
-                color: '#00d4ff',
+                color: '#000000',
                 padding: { xs: '8px', sm: '12px' },
                 '&:hover': {
-                  backgroundColor: 'rgba(0, 212, 255, 0.1)',
-                  color: '#00d4ff',
+                  backgroundColor: '#f5f5f5',
+                  color: '#000000',
                 },
                 transition: 'all 0.2s ease',
               }}
@@ -344,8 +347,8 @@ const AdminLayout = () => {
           width: { sm: `calc(100% - ${drawerWidth}px)` },
           maxWidth: '100%',
           overflowX: 'hidden',
-          backgroundColor: '#000000',
-          background: 'linear-gradient(135deg, #000000 0%, #0a0a0a 50%, #111111 100%)',
+          backgroundColor: '#f5f5f5',
+          background: '#f5f5f5',
           minHeight: '100vh',
         }}
       >

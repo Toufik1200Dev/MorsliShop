@@ -1,13 +1,13 @@
-import express from 'express';
-import {
+const express = require('express');
+const {
   getOrders,
   getOrder,
   createOrder,
   updateOrderStatus,
   deleteOrder,
   deleteOldOrders,
-} from '../controllers/orderController.js';
-import { protect, admin } from '../middleware/auth.js';
+} = require('../controllers/orderController');
+const { protect, admin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -21,5 +21,4 @@ router.put('/:id/status', protect, admin, updateOrderStatus);
 router.delete('/:id', protect, admin, deleteOrder);
 router.delete('/cleanup/old', protect, admin, deleteOldOrders);
 
-export default router;
-
+module.exports = router;

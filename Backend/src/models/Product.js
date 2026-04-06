@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema(
   {
@@ -30,8 +30,7 @@ const productSchema = new mongoose.Schema(
     Product_category: {
       type: String,
       required: [true, 'Product category is required'],
-      enum: ['Football', 'Sport de Combat', 'Gym'],
-      default: 'Gym',
+      trim: true,
     },
     Product_sizes: {
       type: [String],
@@ -41,10 +40,65 @@ const productSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    delivery_type: {
+      type: String,
+      enum: ['standard', 'gratuite', 'personnalisé'],
+      default: 'standard',
+    },
+    delivery_price: {
+      type: Number,
+      default: 0,
+      min: [0, 'Delivery price cannot be negative'],
+    },
+    bulk_prices: {
+      qty_2: {
+        type: Number,
+        default: null,
+        min: [0, 'Bulk price cannot be negative'],
+      },
+      qty_3: {
+        type: Number,
+        default: null,
+        min: [0, 'Bulk price cannot be negative'],
+      },
+      qty_4: {
+        type: Number,
+        default: null,
+        min: [0, 'Bulk price cannot be negative'],
+      },
+      qty_5: {
+        type: Number,
+        default: null,
+        min: [0, 'Bulk price cannot be negative'],
+      },
+    },
     stock: {
       type: Number,
       default: 0,
       min: [0, 'Stock cannot be negative'],
+    },
+    // Analytics fields
+    analytics: {
+      views: {
+        type: Number,
+        default: 0,
+        min: [0, 'Views cannot be negative'],
+      },
+      clicks: {
+        type: Number,
+        default: 0,
+        min: [0, 'Clicks cannot be negative'],
+      },
+      orders: {
+        type: Number,
+        default: 0,
+        min: [0, 'Orders cannot be negative'],
+      },
+      revenue: {
+        type: Number,
+        default: 0,
+        min: [0, 'Revenue cannot be negative'],
+      },
     },
   },
   {
@@ -58,5 +112,4 @@ productSchema.index({ Product_name: 'text' });
 
 const Product = mongoose.model('Product', productSchema);
 
-export default Product;
-
+module.exports = Product;

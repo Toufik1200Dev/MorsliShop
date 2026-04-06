@@ -25,6 +25,7 @@ import {
   Check as CheckIcon,
   Delete as DeleteIcon,
   Visibility as ViewIcon,
+  Print as PrintIcon,
 } from '@mui/icons-material';
 import {
   getOrders,
@@ -74,12 +75,18 @@ const OrdersManagement = () => {
     filterOrdersByTab();
   }, [currentTab, orders]);
 
-  const loadOrders = async () => {
+  const loadOrders = async (forceRefresh = false) => {
     try {
       setLoading(true);
       setError('');
-      // Get all orders (no status filter)
-      const data = await getOrders();
+      console.log('[TIMER] [Load Orders] Starting to load orders...', forceRefresh ? '(force refresh)' : '');
+      const loadStartTime = performance.now();
+      
+      // Get all orders (no status filter) - force refresh with cache-busting
+      const data = await getOrders(null, forceRefresh);
+      
+      const loadEndTime = performance.now();
+      console.log(`[TIMER] [Load Orders] Orders loaded in ${(loadEndTime - loadStartTime).toFixed(2)}ms`);
       
       // Normalize orders to ensure they have id fields and handle MongoDB _id
       const normalizedOrders = (Array.isArray(data) ? data : []).map(order => ({
@@ -87,8 +94,16 @@ const OrdersManagement = () => {
         id: String(order.id || order._id || ''),
       }));
       
+      console.log(`[TIMER] [Load Orders] Normalized ${normalizedOrders.length} orders`);
+      
+      // Clear and set orders to force UI update
+      setOrders([]);
+      // Use setTimeout to ensure state update happens
+      await new Promise(resolve => setTimeout(resolve, 50));
       setOrders(normalizedOrders);
+      
     } catch (err) {
+      console.error('[ERROR] [Load Orders] Failed to load orders:', err);
       setError('Échec du chargement des commandes: ' + (err.message || 'Erreur inconnue'));
       setOrders([]); // Set empty array on error
     } finally {
@@ -123,40 +138,106 @@ const OrdersManagement = () => {
 
   const handleConfirmOrder = async (orderId) => {
     try {
+      console.log('[TIMER] [Confirm Order] Starting confirmation for order:', orderId);
+      const startTime = performance.now();
+      
       await updateOrderStatus(orderId, 'confirmed');
+      
+      const endTime = performance.now();
+      console.log(`[TIMER] [Confirm Order] Order confirmed in ${(endTime - startTime).toFixed(2)}ms`);
+      
       setSuccess('Order confirmed successfully!');
       setConfirmingOrder(null);
-      loadOrders();
+      
+      // Clear orders first to force UI update
+      setOrders([]);
+      
+      // Reload orders after a delay to ensure backend processing completes
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await loadOrders(true); // Force refresh with cache-busting
+      
+      // Switch to confirmed tab
+      setCurrentTab(1);
+      
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      setError('Failed to confirm order: ' + err.message);
+      console.error('[ERROR] [Confirm Order] Failed to confirm order:', err);
+      setError('Failed to confirm order: ' + (err.message || 'Unknown error'));
       setConfirmingOrder(null);
+      // Reload orders even on error to ensure UI is in sync
+      await loadOrders(true);
     }
   };
 
   const handleDeleteOrder = async (orderId) => {
+    if (!orderId) {
+      setError('Order ID is missing');
+      setDeletingOrder(null);
+      return;
+    }
+    
     try {
-      await updateOrderStatus(orderId, 'deleted');
+      console.log('[TIMER] [Delete Order] Starting deletion for order:', orderId);
+      const startTime = performance.now();
+      
+      await updateOrderStatus(String(orderId), 'deleted');
+      
+      const endTime = performance.now();
+      console.log(`[TIMER] [Delete Order] Order marked as deleted in ${(endTime - startTime).toFixed(2)}ms`);
+      
       setSuccess('Order deleted successfully!');
       setDeletingOrder(null);
-      loadOrders();
+      
+      // Clear orders first to force UI update
+      setOrders([]);
+      
+      // Reload orders after a delay to ensure backend processing completes
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await loadOrders(true); // Force refresh with cache-busting
+      
+      // Switch to deleted tab
+      setCurrentTab(2);
+      
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      setError('Failed to delete order: ' + err.message);
+      console.error('[ERROR] [Delete Order] Failed to delete order:', err);
+      setError('Failed to delete order: ' + (err.message || 'Unknown error'));
       setDeletingOrder(null);
+      // Reload orders even on error to ensure UI is in sync
+      await loadOrders(true);
     }
   };
 
   const handlePermanentDelete = async (orderId) => {
+    if (!orderId) {
+      setError('Order ID is missing');
+      return;
+    }
+    
     try {
-      await deleteOrder(orderId);
+      console.log('[TIMER] [Permanent Delete] Starting permanent deletion for order:', orderId);
+      const startTime = performance.now();
+      
+      await deleteOrder(String(orderId));
+      
+      const endTime = performance.now();
+      console.log(`[TIMER] [Permanent Delete] Order permanently deleted in ${(endTime - startTime).toFixed(2)}ms`);
+      
       setSuccess('Order permanently deleted!');
-      setDeletingOrder(null);
-      loadOrders();
+      
+      // Clear orders first to force UI update
+      setOrders([]);
+      
+      // Reload orders after a delay to ensure backend processing completes
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await loadOrders(true); // Force refresh with cache-busting
+      
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      setError('Failed to delete order: ' + err.message);
-      setDeletingOrder(null);
+      console.error('[ERROR] [Permanent Delete] Failed to permanently delete order:', err);
+      setError('Failed to delete order: ' + (err.message || 'Unknown error'));
+      // Reload orders even on error to ensure UI is in sync
+      await loadOrders(true);
     }
   };
 
@@ -189,6 +270,123 @@ const OrdersManagement = () => {
     }
   };
 
+  const handlePrintOrder = (order) => {
+    const printWindow = window.open('', '_blank');
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Commande #${order.id || order._id}</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              padding: 20px;
+              color: #000;
+            }
+            .header {
+              text-align: center;
+              border-bottom: 2px solid #000;
+              padding-bottom: 20px;
+              margin-bottom: 30px;
+            }
+            .section {
+              margin-bottom: 30px;
+            }
+            .section-title {
+              font-size: 18px;
+              font-weight: bold;
+              margin-bottom: 15px;
+              border-bottom: 1px solid #ccc;
+              padding-bottom: 5px;
+            }
+            .info-row {
+              margin-bottom: 10px;
+            }
+            .info-label {
+              font-weight: bold;
+              display: inline-block;
+              width: 150px;
+            }
+            .product-item {
+              border: 1px solid #ccc;
+              padding: 15px;
+              margin-bottom: 15px;
+              border-radius: 5px;
+            }
+            .total-box {
+              background: #f5f5f5;
+              padding: 20px;
+              border: 2px solid #000;
+              text-align: center;
+              font-size: 24px;
+              font-weight: bold;
+              margin-top: 30px;
+            }
+            @media print {
+              body { margin: 0; padding: 15px; }
+              .no-print { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Détails de la Commande</h1>
+            <p>Commande #${order.id || order._id}</p>
+            <p>Date: ${formatDate(order.createdAt)}</p>
+          </div>
+          
+          <div class="section">
+            <div class="section-title">Informations Client</div>
+            <div class="info-row">
+              <span class="info-label">Nom:</span>
+              <span>${order.clientName || order.name || 'N/A'}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Email:</span>
+              <span>${order.email || 'N/A'}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Téléphone:</span>
+              <span>${order.phone || order.telephone || 'N/A'}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Adresse:</span>
+              <span>${order.address || order.adresse || 'N/A'}</span>
+            </div>
+            ${order.city ? `<div class="info-row"><span class="info-label">Ville:</span><span>${order.city}</span></div>` : ''}
+            ${order.wilaya ? `<div class="info-row"><span class="info-label">Wilaya:</span><span>${order.wilaya}</span></div>` : ''}
+          </div>
+          
+          <div class="section">
+            <div class="section-title">Produits (${(order.items || order.products || []).length} article(s))</div>
+            ${(order.items || order.products || []).map((item, idx) => `
+              <div class="product-item">
+                <div style="font-size: 16px; margin-bottom: 10px;"><strong>Article ${idx + 1}: ${item.productName || item.name || item.Product_name || 'Produit'}</strong></div>
+                <div>Quantité: <strong>${item.quantity || 1}</strong></div>
+                <div>Prix unitaire: <strong>${(item.price || item.Product_price || 0).toLocaleString()} DZD</strong></div>
+                <div>Sous-total: <strong>${((item.price || item.Product_price || 0) * (item.quantity || 1)).toLocaleString()} DZD</strong></div>
+                ${item.size ? `<div>Taille: <strong>${item.size}</strong></div>` : ''}
+                ${item.color ? `<div>Couleur: <strong>${item.color}</strong></div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+          
+          <div class="total-box">
+            Total: ${(order.total || order.price || 0).toLocaleString()} DZD
+          </div>
+        </body>
+      </html>
+    `;
+    
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.focus();
+    
+    setTimeout(() => {
+      printWindow.print();
+    }, 250);
+  };
+
   if (loading && orders.length === 0) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
@@ -206,26 +404,25 @@ const OrdersManagement = () => {
             component="h1" 
             sx={{ 
               fontWeight: 900,
-              color: '#ffffff',
+              color: '#000000',
               mb: 0.5,
-              textShadow: '0 0 30px rgba(0, 212, 255, 0.3)',
               fontSize: { xs: '1.5rem', sm: '1.8rem', md: '2.2rem' },
             }}
           >
             Commandes
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', letterSpacing: 0.5 }}>
+          <Typography variant="body2" sx={{ color: '#666666', letterSpacing: 0.5 }}>
             Gérez les commandes de vos clients
           </Typography>
         </Box>
         <Paper
           elevation={0}
           sx={{
-            borderRadius: 3,
-            border: '1px solid rgba(0, 212, 255, 0.2)',
+            borderRadius: 0,
+            border: '2px solid #000000',
             overflow: 'hidden',
-            background: 'rgba(17, 17, 17, 0.8)',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
+            background: '#ffffff',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
           }}
         >
           <Tabs
@@ -237,16 +434,15 @@ const OrdersManagement = () => {
                 fontWeight: 600,
                 textTransform: 'none',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
-                color: '#94a3b8',
+                color: '#666666',
                 '&.Mui-selected': {
-                  color: '#00d4ff',
+                  color: '#000000',
                   fontWeight: 700,
                 },
               },
               '& .MuiTabs-indicator': {
-                backgroundColor: '#00d4ff',
+                backgroundColor: '#000000',
                 height: 3,
-                boxShadow: '0 0 10px rgba(0, 212, 255, 0.5)',
               },
             }}
           >
@@ -312,24 +508,24 @@ const OrdersManagement = () => {
         sx={{
           width: '100%',
           maxWidth: '100%',
-          borderRadius: 3,
-          border: '1px solid rgba(0, 212, 255, 0.2)',
+          borderRadius: 0,
+          border: '2px solid #000000',
           overflowX: 'auto',
           overflowY: 'hidden',
-          background: 'rgba(17, 17, 17, 0.8)',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
+          background: '#ffffff',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
           WebkitOverflowScrolling: 'touch',
           '&::-webkit-scrollbar': {
             height: 8,
           },
           '&::-webkit-scrollbar-track': {
-            background: 'rgba(17, 17, 17, 0.5)',
+            background: '#f5f5f5',
           },
           '&::-webkit-scrollbar-thumb': {
-            background: 'rgba(0, 212, 255, 0.3)',
+            background: '#000000',
             borderRadius: 4,
             '&:hover': {
-              background: 'rgba(0, 212, 255, 0.5)',
+              background: '#333333',
             },
           },
         }}
@@ -337,57 +533,57 @@ const OrdersManagement = () => {
         <Table sx={{ minWidth: { xs: 800, sm: 1000 } }}>
           <TableHead>
             <TableRow sx={{ 
-              background: '#0a0a0a',
-              borderBottom: '2px solid rgba(0, 212, 255, 0.2)',
+              background: '#f5f5f5',
+              borderBottom: '2px solid #000000',
             }}>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 py: 2.5,
                 minWidth: { xs: 100, sm: 120 },
               }}>Date</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 minWidth: { xs: 120, sm: 150 },
               }}>Client</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 minWidth: { xs: 110, sm: 130 },
               }}>Téléphone</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 display: { xs: 'none', lg: 'table-cell' },
                 minWidth: 200,
               }}>Adresse</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 display: { xs: 'none', sm: 'table-cell' },
                 minWidth: 100,
               }}>Produits</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 minWidth: { xs: 100, sm: 120 },
               }}>Total</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 minWidth: { xs: 90, sm: 100 },
               }}>Statut</TableCell>
               <TableCell sx={{ 
                 fontWeight: 800,
-                color: '#00d4ff',
+                color: '#000000',
                 fontSize: { xs: '0.8rem', sm: '0.95rem' },
                 minWidth: { xs: 100, sm: 120 },
               }} align="right">Actions</TableCell>
@@ -397,7 +593,7 @@ const OrdersManagement = () => {
             {filteredOrders.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
-                  <Typography variant="body1" sx={{ color: '#94a3b8' }}>
+                  <Typography variant="body1" sx={{ color: '#666666' }}>
                     Aucune commande trouvée
                   </Typography>
                 </TableCell>
@@ -408,35 +604,35 @@ const OrdersManagement = () => {
                   key={String(order.id || order._id || `order-${index}`)} 
                   hover
                   sx={{
-                    borderBottom: '1px solid rgba(0, 212, 255, 0.1)',
-                    backgroundColor: 'rgba(17, 17, 17, 0.5)',
+                    borderBottom: '1px solid #e0e0e0',
+                    backgroundColor: '#ffffff',
                     '&:hover': {
-                      backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                      backgroundColor: '#f5f5f5',
                     },
                     transition: 'all 0.3s ease',
                   }}
                 >
                   <TableCell sx={{ 
-                    color: '#ffffff', 
+                    color: '#000000', 
                     fontSize: { xs: '0.8rem', sm: '0.9rem' },
                   }}>
                     {formatDate(order.createdAt)}
                   </TableCell>
                   <TableCell sx={{ 
                     fontWeight: 600, 
-                    color: '#ffffff',
+                    color: '#000000',
                     fontSize: { xs: '0.85rem', sm: '0.95rem' },
                   }}>
                     {order.clientName || order.name || 'N/A'}
                   </TableCell>
                   <TableCell sx={{ 
-                    color: '#94a3b8', 
+                    color: '#666666', 
                     fontSize: { xs: '0.8rem', sm: '0.9rem' },
                   }}>
                     {order.phone || order.telephone || 'N/A'}
                   </TableCell>
                   <TableCell sx={{ 
-                    color: '#94a3b8', 
+                    color: '#666666', 
                     fontSize: { xs: '0.8rem', sm: '0.9rem' },
                     display: { xs: 'none', lg: 'table-cell' },
                     maxWidth: 200,
@@ -446,15 +642,19 @@ const OrdersManagement = () => {
                     {order.wilaya && `, ${order.wilaya}`}
                   </TableCell>
                   <TableCell sx={{ 
-                    color: '#94a3b8', 
+                    color: '#666666', 
                     fontSize: { xs: '0.8rem', sm: '0.9rem' },
                     display: { xs: 'none', sm: 'table-cell' },
                   }}>
-                    {order.items?.length || order.products?.length || 0} article(s)
+                    {(() => {
+                      const items = order.items || order.products || [];
+                      const totalItems = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+                      return `${items.length} produit(s) - ${totalItems} article(s)`;
+                    })()}
                   </TableCell>
                   <TableCell sx={{ 
                     fontWeight: 700, 
-                    color: '#00d4ff',
+                    color: '#000000',
                     fontSize: { xs: '0.85rem', sm: '0.95rem' },
                   }}>
                     {order.total?.toLocaleString() || order.price?.toLocaleString() || '0'} DZD
@@ -492,11 +692,11 @@ const OrdersManagement = () => {
                       size="small"
                       title="Voir les détails"
                       sx={{
-                        color: '#3b82f6',
+                        color: '#000000',
                         '&:hover': {
-                          backgroundColor: 'rgba(0, 212, 255, 0.15)',
+                          backgroundColor: '#f5f5f5',
                           transform: 'scale(1.15)',
-                          boxShadow: '0 0 20px rgba(0, 212, 255, 0.5)',
+                          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
                         },
                         transition: 'all 0.3s ease',
                         mr: 0.5,
@@ -543,9 +743,13 @@ const OrdersManagement = () => {
                     )}
                     {order.status === 'deleted' && (
                       <IconButton
-                        onClick={() => {
-                          if (window.confirm('Permanent delete?')) {
-                            handlePermanentDelete(order.id);
+                        onClick={async () => {
+                          if (window.confirm('Êtes-vous sûr de vouloir supprimer définitivement cette commande ? Cette action est irréversible.')) {
+                            if (order.id) {
+                              await handlePermanentDelete(order.id);
+                            } else {
+                              setError('Order ID is missing');
+                            }
                           }
                         }}
                         size="small"
@@ -589,135 +793,168 @@ const OrdersManagement = () => {
       >
         <DialogTitle
           sx={{
-            background: 'linear-gradient(135deg, #000000 0%, #111111 50%, #000000 100%)',
-            color: '#fff',
+            background: '#ffffff',
+            color: '#000000',
             fontWeight: 800,
             py: 2.5,
             px: 3,
-            borderBottom: '2px solid rgba(0, 212, 255, 0.3)',
-            boxShadow: '0 4px 20px rgba(0, 212, 255, 0.2), inset 0 0 30px rgba(0, 212, 255, 0.05)',
+            borderBottom: '2px solid #000000',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
           }}
         >
           <Typography sx={{ 
-            background: 'linear-gradient(135deg, #00d4ff 0%, #ffffff 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
+            color: '#000000',
             fontWeight: 800,
           }}>
             Détails de la Commande
           </Typography>
         </DialogTitle>
-        <DialogContent sx={{ p: 3, backgroundColor: '#0a0a0a', borderColor: 'rgba(0, 212, 255, 0.1)' }}>
+        <DialogContent sx={{ p: 3, backgroundColor: '#ffffff', borderColor: '#e0e0e0' }}>
           {viewingOrder && (
             <Box>
-              <Typography 
-                variant="subtitle1" 
-                gutterBottom 
-                sx={{ 
-                  fontWeight: 800,
-                  color: '#3b82f6',
-                  fontSize: '1.1rem',
-                  mb: 2,
-                  pb: 1,
-                  borderBottom: '2px solid rgba(0, 212, 255, 0.3)',
-                  textShadow: '0 0 10px rgba(0, 212, 255, 0.5)',
-                }}
-              >
-                Informations Client
-              </Typography>
-              <Box sx={{ mb: 3 }}>
-                <Typography sx={{ mb: 1, color: '#94a3b8' }}>
-                  <strong style={{ color: '#00d4ff' }}>Nom:</strong> {viewingOrder.clientName || viewingOrder.name}
+              <Box sx={{ 
+                mb: 3, 
+                p: 2, 
+                backgroundColor: '#f5f5f5',
+                borderRadius: 0,
+                border: '2px solid #000000',
+              }}>
+                <Typography 
+                  variant="subtitle1" 
+                  gutterBottom 
+                  sx={{ 
+                    fontWeight: 800,
+                    color: '#000000',
+                    fontSize: '1.1rem',
+                    mb: 2,
+                    pb: 1,
+                    borderBottom: '2px solid #000000',
+                  }}
+                >
+                  Informations Client
                 </Typography>
-                <Typography sx={{ mb: 1, color: '#94a3b8' }}>
-                  <strong style={{ color: '#00d4ff' }}>Email:</strong> {viewingOrder.email}
-                </Typography>
-                <Typography sx={{ mb: 1, color: '#94a3b8' }}>
-                  <strong style={{ color: '#00d4ff' }}>Téléphone:</strong> {viewingOrder.phone || viewingOrder.telephone}
-                </Typography>
-                <Typography sx={{ mb: 1, color: '#94a3b8' }}>
-                  <strong style={{ color: '#00d4ff' }}>Adresse:</strong> {viewingOrder.address || viewingOrder.adresse}
-                </Typography>
-                {viewingOrder.city && (
-                  <Typography sx={{ mb: 1, color: '#94a3b8' }}>
-                    <strong style={{ color: '#00d4ff' }}>Ville:</strong> {viewingOrder.city}
+                <Box>
+                  <Typography sx={{ mb: 1.5, color: '#000000', fontSize: '0.95rem' }}>
+                    <strong style={{ color: '#000000', display: 'inline-block', minWidth: '120px' }}>Nom:</strong> 
+                    <span style={{ color: '#666666' }}>{viewingOrder.clientName || viewingOrder.name}</span>
                   </Typography>
-                )}
-                {viewingOrder.wilaya && (
-                  <Typography sx={{ mb: 1, color: '#94a3b8' }}>
-                    <strong style={{ color: '#00d4ff' }}>Wilaya:</strong> {viewingOrder.wilaya}
+                  <Typography sx={{ mb: 1.5, color: '#000000', fontSize: '0.95rem' }}>
+                    <strong style={{ color: '#000000', display: 'inline-block', minWidth: '120px' }}>Email:</strong> 
+                    <span style={{ color: '#666666' }}>{viewingOrder.email || 'N/A'}</span>
                   </Typography>
-                )}
-              </Box>
-              
-              <Typography 
-                variant="subtitle1" 
-                gutterBottom 
-                sx={{ 
-                  mt: 3, 
-                  fontWeight: 800,
-                  color: '#3b82f6',
-                  fontSize: '1.1rem',
-                  mb: 2,
-                  pb: 1,
-                  borderBottom: '2px solid rgba(0, 212, 255, 0.3)',
-                  textShadow: '0 0 10px rgba(0, 212, 255, 0.5)',
-                }}
-              >
-                Produits
-              </Typography>
-              <Box sx={{ mb: 3 }}>
-                {(viewingOrder.items || viewingOrder.products || []).map((item, idx) => (
-                  <Box 
-                    key={idx} 
-                    sx={{ 
-                      mb: 2, 
-                      p: 2.5, 
-                      border: '2px solid rgba(0, 212, 255, 0.2)',
-                      borderRadius: 2,
-                      backgroundColor: 'rgba(17, 17, 17, 0.5)',
-                      boxShadow: '0 4px 15px rgba(0, 212, 255, 0.1)',
-                    }}
-                  >
-                    <Typography sx={{ fontWeight: 700, color: '#e2e8f0', mb: 1, fontSize: '1.05rem' }}>
-                      {item.name || item.Product_name}
+                  <Typography sx={{ mb: 1.5, color: '#000000', fontSize: '0.95rem' }}>
+                    <strong style={{ color: '#000000', display: 'inline-block', minWidth: '120px' }}>Téléphone:</strong> 
+                    <span style={{ color: '#666666' }}>{viewingOrder.phone || viewingOrder.telephone || 'N/A'}</span>
+                  </Typography>
+                  <Typography sx={{ mb: 1.5, color: '#000000', fontSize: '0.95rem' }}>
+                    <strong style={{ color: '#000000', display: 'inline-block', minWidth: '120px' }}>Adresse:</strong> 
+                    <span style={{ color: '#666666' }}>{viewingOrder.address || viewingOrder.adresse || 'N/A'}</span>
+                  </Typography>
+                  {viewingOrder.city && (
+                    <Typography sx={{ mb: 1.5, color: '#000000', fontSize: '0.95rem' }}>
+                      <strong style={{ color: '#000000', display: 'inline-block', minWidth: '120px' }}>Ville:</strong> 
+                      <span style={{ color: '#666666' }}>{viewingOrder.city}</span>
                     </Typography>
-                    <Typography sx={{ color: '#94a3b8', mb: 0.5 }}>
-                      Quantité: <strong style={{ color: '#00d4ff' }}>{item.quantity || 1}</strong>
+                  )}
+                  {viewingOrder.wilaya && (
+                    <Typography sx={{ mb: 1.5, color: '#000000', fontSize: '0.95rem' }}>
+                      <strong style={{ color: '#000000', display: 'inline-block', minWidth: '120px' }}>Wilaya:</strong> 
+                      <span style={{ color: '#666666' }}>{viewingOrder.wilaya}</span>
                     </Typography>
-                    <Typography sx={{ color: '#94a3b8', mb: 0.5 }}>
-                      Prix: <strong style={{ color: '#00d4ff', textShadow: '0 0 10px rgba(0, 212, 255, 0.5)' }}>{item.price?.toLocaleString() || item.Product_price?.toLocaleString() || '0'} DZD</strong>
-                    </Typography>
-                    {item.size && (
-                      <Typography sx={{ color: '#94a3b8' }}>
-                        Taille: <strong style={{ color: '#00d4ff' }}>{item.size}</strong>
-                      </Typography>
-                    )}
-                    {item.color && (
-                      <Typography sx={{ color: '#94a3b8' }}>
-                        Couleur: <strong style={{ color: '#00d4ff' }}>{item.color}</strong>
-                      </Typography>
-                    )}
-                  </Box>
-                ))}
+                  )}
+                </Box>
               </Box>
               
               <Box sx={{ 
-                mt: 3, 
+                mb: 3,
+                p: 2,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 0,
+                border: '2px solid #000000',
+              }}>
+                <Typography 
+                  variant="subtitle1" 
+                  gutterBottom 
+                  sx={{ 
+                    fontWeight: 800,
+                    color: '#000000',
+                    fontSize: '1.1rem',
+                    mb: 2,
+                    pb: 1,
+                    borderBottom: '2px solid #000000',
+                  }}
+                >
+                  Produits
+                </Typography>
+                <Box>
+                  {(viewingOrder.items || viewingOrder.products || []).map((item, idx) => (
+                    <Box 
+                      key={idx} 
+                      sx={{ 
+                        mb: 2, 
+                        p: 2, 
+                        border: '2px solid #000000',
+                        borderRadius: 0,
+                        backgroundColor: '#ffffff',
+                      }}
+                    >
+                      <Typography sx={{ fontWeight: 700, color: '#000000', mb: 1, fontSize: '1rem' }}>
+                        Article {idx + 1}: {item.productName || item.name || item.Product_name || 'Produit'}
+                      </Typography>
+                      <Typography sx={{ color: '#666666', mb: 0.5, fontSize: '0.9rem' }}>
+                        Quantité: <strong style={{ color: '#000000' }}>{item.quantity || 1}</strong>
+                      </Typography>
+                      <Typography sx={{ color: '#666666', mb: 0.5, fontSize: '0.9rem' }}>
+                        Prix unitaire: <strong style={{ color: '#000000' }}>{item.price?.toLocaleString() || item.Product_price?.toLocaleString() || '0'} DZD</strong>
+                      </Typography>
+                      <Typography sx={{ color: '#666666', mb: 0.5, fontSize: '0.9rem' }}>
+                        Sous-total: <strong style={{ color: '#000000' }}>{((item.price || item.Product_price || 0) * (item.quantity || 1)).toLocaleString()} DZD</strong>
+                      </Typography>
+                      {item.size && (
+                        <Typography sx={{ color: '#666666', mb: 0.5, fontSize: '0.9rem' }}>
+                          Taille: <strong style={{ color: '#000000' }}>{item.size}</strong>
+                        </Typography>
+                      )}
+                      {item.color && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                          <Typography sx={{ color: '#666666', fontSize: '0.9rem' }}>
+                            Couleur: 
+                          </Typography>
+                          <Box
+                            sx={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: '50%',
+                              backgroundColor: item.color,
+                              border: '2px solid #000000',
+                              boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+                            }}
+                            title={item.color}
+                          />
+                          <Typography sx={{ color: '#000000', fontSize: '0.9rem', fontWeight: 600 }}>
+                            {item.color}
+                          </Typography>
+                        </Box>
+                      )}
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+              
+              <Box sx={{ 
                 p: 2.5,
-                background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 184, 212, 0.15) 100%)',
-                borderRadius: 2,
-                border: '2px solid rgba(0, 212, 255, 0.4)',
-                boxShadow: '0 0 30px rgba(0, 212, 255, 0.3)',
+                background: '#fbbf24',
+                borderRadius: 0,
+                border: '2px solid #000000',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               }}>
                 <Typography 
                   variant="h6" 
                   sx={{ 
                     fontWeight: 900,
-                    color: '#3b82f6',
+                    color: '#000000',
                     textAlign: 'center',
-                    textShadow: '0 0 20px rgba(0, 212, 255, 0.8)',
+                    fontSize: '1.5rem',
                   }}
                 >
                   Total: {viewingOrder.total?.toLocaleString() || viewingOrder.price?.toLocaleString() || '0'} DZD
@@ -726,20 +963,44 @@ const OrdersManagement = () => {
             </Box>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(0, 212, 255, 0.1)', backgroundColor: '#0a0a0a' }}>
+        <DialogActions sx={{ p: 3, borderTop: '2px solid #000000', backgroundColor: '#ffffff', display: 'flex', gap: 2 }}>
           <Button 
-            onClick={() => setViewingOrder(null)}
+            startIcon={<PrintIcon />}
+            onClick={() => {
+              if (viewingOrder) {
+                handlePrintOrder(viewingOrder);
+              }
+            }}
             sx={{
-              background: 'linear-gradient(135deg, #00d4ff 0%, #00b8d4 100%)',
-              color: '#000',
+              background: '#000000',
+              color: '#ffffff',
               fontWeight: 800,
               px: 3,
               py: 1,
-              borderRadius: 2,
-              boxShadow: '0 4px 20px rgba(0, 212, 255, 0.5), 0 0 30px rgba(0, 212, 255, 0.3)',
+              borderRadius: 0,
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
               '&:hover': {
-                background: 'linear-gradient(135deg, #00b8d4 0%, #00a8cc 100%)',
-                boxShadow: '0 6px 30px rgba(0, 212, 255, 0.7), 0 0 40px rgba(0, 212, 255, 0.4)',
+                background: '#333333',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+                transform: 'translateY(-2px)',
+              },
+            }}
+          >
+            Imprimer
+          </Button>
+          <Button 
+            onClick={() => setViewingOrder(null)}
+            sx={{
+              background: '#000000',
+              color: '#ffffff',
+              fontWeight: 800,
+              px: 3,
+              py: 1,
+              borderRadius: 0,
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+              '&:hover': {
+                background: '#333333',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
                 transform: 'translateY(-2px)',
               },
             }}
@@ -887,7 +1148,14 @@ const OrdersManagement = () => {
             Annuler
           </Button>
           <Button
-            onClick={() => handleDeleteOrder(deletingOrder.id)}
+            onClick={async () => {
+              if (deletingOrder && deletingOrder.id) {
+                await handleDeleteOrder(deletingOrder.id);
+              } else {
+                setError('Order ID is missing');
+                setDeletingOrder(null);
+              }
+            }}
             variant="contained"
             sx={{
               background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
